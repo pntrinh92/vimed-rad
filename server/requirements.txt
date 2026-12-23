@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+# BERTScore for the similarity check (optional; the page scores BLEU/ROUGE in the browser)
+bert-score==0.3.13

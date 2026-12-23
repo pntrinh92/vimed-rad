@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViMed-Rad: Unifying medical vision-language learning across imaging modalities in Vietnamese</title>
+<meta name="description" content="ViMed-Rad pairs 93,781 native-DICOM X-ray, CT, MRI and PET/CT studies with Vietnamese radiologist reports. ViMed-Bench adds report generation and report-grounded VQA, and one model serves all four modalities. ICLR 2027.">
+<meta property="og:title" content="ViMed-Rad: a Vietnamese multimodal radiology dataset and benchmark">
+<meta property="og:description" content="93,781 native-DICOM studies across X-ray, CT, MRI and PET/CT with Vietnamese reports, and one model for all four. ICLR 2027.">
+<meta property="og:image" content="static/img/fig2-overview.png">
+<meta name="theme-color" content="#0b0f0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23d9332b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/site.css">
+<script>document.documentElement.classList.remove("no-js");</script>
+</head>
+<body>
+
+<nav class="nav" id="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>VIMED-RAD</a>
+    <ul>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#gap">The gap</a></li>
+      <li><a href="#data">Dataset</a></li>
+      <li><a href="#bench">Benchmark</a></li>
+      <li><a href="#model">Model</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#eval">Evaluation</a></li>
+      <li><a href="#cite">Cite</a></li>
+    </ul>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ============ Hero ============ -->
+<header class="hero" id="top">
+  <div class="hero-wall" id="hero-wall" aria-hidden="true"></div>
+  <div class="shade"></div>
+  <div class="wrap">
+    <div>
+      <div class="tag">ViMed-Rad · ViMed-Bench · ICLR 2027</div>
+      <h1>
+        <span class="line"><span>Unifying medical</span></span>
+        <span class="line"><span><em>vision-language</em> learning</span></span>
+        <span class="line"><span>across imaging modalities</span></span>
+        <span class="line"><span>in <em>Vietnamese</em></span></span>
+      </h1>
+      <p class="sub"><b>93,781</b> native-DICOM studies with the reports their radiologists signed, across X-ray, CT, MRI and PET/CT, and one model that serves all four.</p>
+    </div>
+    <aside class="scan-card" id="scan-card" aria-label="One test study per modality with its radiologist report">
+      <div class="sc-tabs" role="tablist" aria-label="Modality"></div>
+      <div class="sc-view"><canvas id="sc-canvas" role="img" aria-label="Test study"></canvas><span class="src" id="sc-src"></span></div>
+      <div class="sc-k"><span id="sc-k">Radiologist report · Vietnamese</span><span id="sc-fig"></span></div>
+      <div class="sc-report" id="sc-report" aria-live="off"></div>
+      <div class="sc-en" id="sc-en"></div>
+      <div class="sc-bar"><i id="sc-bar"></i></div>
+    </aside>
+  </div>
+  <a class="scroll-cue" href="#people">Scroll</a>
+</header>
+
+<!-- ============ Authors ============ -->
+<div class="people" id="people">
+  <div class="wrap">
+    <div class="names rv">
+      <span>Ngoc Trinh Pham<sup>1*</sup></span>
+      <span>Trung Kien Pham<sup>1*</sup></span>
+      <span>The Quan Nguyen<sup>1*</sup></span>
+      <span>Vu Do Dang<sup>1</sup></span>
+      <span>Vu Minh Duy Nguyen<sup>2</sup></span>
+      <span>Thanh Trung Nguyen<sup>3</sup></span>
+      <span>Dac Thai Nguyen<sup>1</sup></span>
+      <span>Trung Thanh Nguyen<sup>4,1</sup></span>
+      <span>Phi Le Nguyen<sup>1†</sup></span>
+    </div>
+    <div class="affil rv d1"><sup>1</sup>AI4LIFE, Hanoi University of Science and Technology &nbsp;·&nbsp; <sup>2</sup>Military Hospital 175 &nbsp;·&nbsp; <sup>3</sup>108 Military Center Hospital &nbsp;·&nbsp; <sup>4</sup>Nagoya University</div>
+    <div class="affil rv d1"><sup>*</sup>Equal contribution &nbsp;·&nbsp; <sup>†</sup>Corresponding author</div>
+    <div class="venue rv d1">ICLR 2027</div>
+    <div class="buttons rv d2">
+      <!-- Links come from static/js/config.js; a button without a link shows as "soon" -->
+      <a class="btn" data-link="paper" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Paper</span></a>
+      <a class="btn" data-link="arxiv" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16M20 4 4 20"/></svg><span>arXiv</span></a>
+      <a class="btn primary" href="#demo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Try the demo</span></a>
+      <a class="btn" data-link="dataset" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Dataset</span></a>
+      <a class="btn" data-link="code" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span>Code</span></a>
+      <a class="btn" href="#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg><span>BibTeX</span></a>
+    </div>
+    <details class="abstract rv d2">
+      <summary>Abstract</summary>
+      <p>Medical report generation has advanced rapidly with Vision-Language Models (VLMs), yet progress remains constrained by the scarcity of high-quality paired medical image-report data, particularly for low-resource languages. Existing datasets are largely modality-specific, covering common modalities such as X-ray, CT, or MRI individually rather than jointly, while PET/CT remains underrepresented. Moreover, many datasets are assembled from figure screenshots or re-captured images rather than the native DICOM studies acquired in routine clinical practice, limiting their clinical fidelity and practical value. To address these limitations, we introduce ViMed-Rad, a large-scale multimodal radiology dataset jointly covering four major imaging modalities: X-ray, CT, MRI, and PET/CT. ViMed-Rad comprises 93,781 clinical studies paired with Vietnamese reports authored by radiologists, including 62,148 X-ray, 13,247 CT, 12,010 MRI, and 6,376 whole-body PET/CT studies. All studies are native DICOM acquisitions exported from hospital PACS archives, retaining acquisition metadata and spanning diverse anatomical regions and imaging protocols. Building on ViMed-Rad, we establish ViMed-Bench, a unified benchmark that couples clinical report generation and report-grounded VQA tasks with a multimodal framework integrating modality-specific visual representations into a shared language generation space, so that a single model serves all four modalities. Benchmarking existing medical VLMs reveals substantial performance gaps across imaging types, particularly for underrepresented modalities, together with a consistent degradation when reports are generated in Vietnamese. Experiments on ViMed-Rad show that the proposed framework accommodates heterogeneous planar, volumetric, and functional-anatomical imaging within one model, outperforming baselines across all four modalities while retaining most of the accuracy of modality-specific counterparts, and providing a scalable foundation for multi-modality medical VLMs rather than separate models for each imaging domain.</p>
+    </details>
+  </div>
+</div>
+
+<!-- ============ Demo ============ -->
+<section class="band" id="demo">
+  <div class="wrap">
+    <div class="kicker rv">Live demo</div>
+    <h2 class="rv">Image in, <em>report</em> out</h2>
+    <p class="lead dim rv d1">Pick a modality and upload a study, and the model writes the report in Vietnamese. Then add the radiologist's report to see how close it came, word by word and finding by finding.</p>
+
+    <div class="lab rv d2" id="demo-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Interactive · one model for four modalities</div>
+          <h3>Generate a report, then check it</h3>
+          <p>Uploads go to the inference server only when one is connected. Similarity is computed in your browser.</p>
+        </div>
+        <div class="status-pill" id="srv-status" role="status"><i></i><span>Checking for a model server…</span></div>
+      </div>
+
+      <div class="demo-grid">
+        <div class="demo-in">
+          <div class="step">
+            <div class="step-h"><span class="n">1</span>Imaging modality</div>
+            <div class="seg" id="mod-seg" role="group" aria-label="Imaging modality">
+              <button data-mod="xray" aria-pressed="true">X-ray</button>
+              <button data-mod="ct" aria-pressed="false">CT</button>
+              <button data-mod="mri" aria-pressed="false">MRI</button>
+              <button data-mod="pet" aria-pressed="false">PET/CT</button>
+            </div>
+            <div class="mod-spec" id="mod-spec"></div>
+          </div>
+
+          <div class="step">
+            <div class="step-h"><span class="n">2</span>Study
+              <div class="seg small right" id="src-seg" role="group" aria-label="Input source">
+                <button data-src="upload" aria-pressed="true">Upload</button>
+                <button data-src="sample" aria-pressed="false">Sample cases</button>
+              </div>
+            </div>
+            <div id="src-upload">
+              <div id="upload-area"></div>
+              <ul class="files" id="file-list"></ul>
+              <div class="viewer" id="viewer" hidden><span class="vw-lbl" id="vw-lbl"></span><canvas id="vw-canvas" width="512" height="512"></canvas></div>
+              <div class="vw-tools" id="vw-tools" hidden>
+                <span id="vw-slice-lbl">slice</span><input type="range" id="vw-slice" min="0" max="0" value="0" aria-label="Slice">
+                <div class="seg small" id="vw-win" role="group" aria-label="Display window"></div>
+              </div>
+              <div class="vw-thumbs" id="vw-thumbs"></div>
+            </div>
+            <div id="src-sample" hidden>
+              <div class="cases" id="case-grid"></div>
+              <p class="note">The four test studies of Figs. 6–9. Their outputs are the stored test-set predictions of each paper variant, shown as they are, with no selection or editing.</p>
+            </div>
+          </div>
+
+          <div class="gen-row">
+            <button class="run" id="btn-gen" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="spin"></span><span class="lbl">Generate report</span></button>
+            <label class="field-lbl" for="variant">Model</label>
+            <select class="variant" id="variant">
+              <option value="joint_f" title="One model for all four modalities, plus the translated public data">Joint-F</option>
+              <option value="joint_i" title="One model for all four modalities">Joint-I</option>
+              <option value="single" title="One model per modality">Single</option>
+            </select>
+          </div>
+          <div class="pipe-run" id="pipe-run" hidden><span>encoder</span><span>resampler · 128 tokens</span><span>projector</span><span>Qwen3-4B + LoRA</span></div>
+          <div class="msg" id="gen-msg" hidden></div>
+        </div>
+
+        <div class="demo-out">
+          <div class="step">
+            <div class="step-h"><span class="n">3</span>Generated report <span class="opt">editable</span><button class="mini right" id="btn-copy-gen" type="button">Copy</button></div>
+            <textarea class="report" id="gen-text" spellcheck="false" placeholder="The generated report appears here. You can also paste a report from any model."></textarea>
+            <div class="out-meta" id="gen-meta"></div>
+          </div>
+          <div class="step">
+            <div class="step-h"><span class="n">4</span>Ground-truth report</div>
+            <textarea class="report" id="gt-text" spellcheck="false" placeholder="Paste the radiologist's report, or drop a .txt file here."></textarea>
+            <div class="tools-row">
+              <label class="mini"><input type="file" id="gt-file" accept=".txt,.md,.json,text/plain,application/json">Upload .txt</label>
+              <button class="mini" id="btn-clear-gt" type="button">Clear</button>
+              <span class="field-lbl" id="gt-count"></span>
+            </div>
+          </div>
+          <div class="check-row">
+            <button class="run accent" id="btn-check" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="spin"></span><span class="lbl">Check similarity</span></button>
+            <span class="hint" id="check-hint">Needs both a generated and a ground-truth report.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-res" id="demo-res" hidden aria-live="polite">
+        <div class="meters" id="meters"></div>
+        <div class="res-bar">
+          <div class="seg small" id="res-seg" role="group" aria-label="Result view">
+            <button data-res="words" aria-pressed="true">Word overlap</button>
+            <button data-res="findings" aria-pressed="false">Findings check</button>
+          </div>
+          <div class="al-legend" id="al-legend">
+            <span class="m"><i></i>in order (ROUGE-L)</span>
+            <span class="o"><i></i>shared, out of order</span>
+            <span class="x1"><i></i>missed (only in ground truth)</span>
+            <span class="x2"><i></i>extra (only in generated)</span>
+          </div>
+        </div>
+        <div class="res-panel" id="res-words">
+          <div class="align">
+            <div class="al-col"><h4>Ground truth <span id="al-ref-n"></span></h4><div class="al-text" id="al-ref"></div></div>
+            <div class="al-col"><h4>Generated <span id="al-hyp-n"></span></h4><div class="al-text" id="al-hyp"></div></div>
+          </div>
+          <p class="note" id="words-note"></p>
+        </div>
+        <div class="res-panel" id="res-findings" hidden>
+          <div class="fx-sum" id="fx-sum"></div>
+          <div class="fx-wrap"><table class="fx-table" id="fx-table"></table></div>
+          <p class="note"><b>Approximate.</b> This check finds the paper's schema findings with Vietnamese keyword patterns and simple negation (<i>không</i>, <i>chưa thấy</i> …), then scores them the way the paper does: a finding both reports assert is a true positive, one only the generated report asserts is a false positive, one it misses or denies is a false negative, and agreeing that something is absent earns nothing. The paper's clinical F1 instead uses a GPT-4o extractor on radiologist-designed schemas (section <a href="#eval">Evaluation</a>), checks side for CT, and macro-averages over a whole test set, so the two numbers are not interchangeable.</p>
+        </div>
+      </div>
+
+      <div class="disclaimer"><span class="ic">!</span><span><b>Research prototype.</b> Generated reports are not a substitute for radiologist review and must not be used for clinical decisions. Do not upload images that carry patient identifiers.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 The gap ============ -->
+<section id="gap">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">01</span> The gap</div>
+    <h2 class="rv">Radiology AI reads <em>one modality</em>, in English</h2>
+    <p class="lead rv d1">A radiologist moves between X-ray, CT, MRI and PET/CT inside one PACS workflow. Most datasets and medical VLMs cover one modality at a time, many use screenshots instead of the native DICOM, and their reports are in English.</p>
+
+    <div class="lanes rv d2" role="img" aria-label="Reported daily volumes per radiologist: about 300 X-ray, 70 CT, 45 MRI and 20 PET/CT examinations">
+      <div class="lanes-h"><b>One radiologist, one day</b><span>Reported daily volumes per radiologist at major Vietnamese hospitals (our survey). Each tick is one examination.</span></div>
+      <div class="lane"><span>X-ray</span><div class="trk" style="--n:300"></div><span class="c">~300</span></div>
+      <div class="lane"><span>CT</span><div class="trk" style="--n:70"></div><span class="c">~70</span></div>
+      <div class="lane"><span>MRI</span><div class="trk" style="--n:45"></div><span class="c">~45</span></div>
+      <div class="lane"><span>PET/CT</span><div class="trk" style="--n:20"></div><span class="c">~20</span></div>
+    </div>
+
+    <div class="gaps">
+      <div class="gap-card rv"><div class="ic">Gap 1 · coverage and fidelity</div><h3>Fragmented modalities, re-encoded images</h3><p>Image-report datasets concentrate on chest X-ray and, more and more, CT; PET/CT is barely covered. Many distribute figures from papers or preprocessed volumes, which opens a gap between benchmark conditions and the clinic.</p></div>
+      <div class="gap-card rv d1"><div class="ic">Gap 2 · language and population</div><h3>English reports from a few health systems</h3><p>Translating reports helps with wording but not with the local patient population, nor with how local radiologists write negation and uncertainty. Existing Vietnamese resources each cover a single modality.</p></div>
+    </div>
+
+    <div class="lab rv" id="lang-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Table 2 · zero-shot, public benchmarks</div>
+          <h3>Same images, Vietnamese references, lower scores</h3>
+          <p>Five medical VLMs, zero-shot, scored on the same images against English references and against Vietnamese ones.</p>
+        </div>
+        <div class="seg small" id="lang-metric" role="group" aria-label="Metric"></div>
+      </div>
+      <div class="chart-head"><div class="chips" id="lang-bench" role="group" aria-label="Benchmark"></div><div class="legend"><span><i style="background:var(--s-en)"></i>English reference</span><span><i style="background:var(--s-vi)"></i>Vietnamese reference</span></div></div>
+      <div class="bars" id="lang-bars"></div>
+      <div class="axis" id="lang-axis"><span></span><div class="ticks"></div></div>
+      <p class="cap" id="lang-take"></p>
+      <button class="tbl-toggle" aria-expanded="false" data-table="lang">Show the numbers</button>
+      <div class="tbl-wrap" id="tbl-lang" hidden></div>
+    </div>
+
+    <h3 class="rv" style="margin-top:56px">How ViMed-Rad compares</h3>
+    <p class="dim rv" style="max-width:720px">Table 1 of the paper. 2D and 3D mark planar and volumetric imaging.</p>
+    <div class="cmp-wrap rv"><table class="cmp" id="cmp-table"></table></div>
+  </div>
+</section>
+
+<!-- ============ 02 Dataset ============ -->
+<section class="band" id="data">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">02</span> ViMed-Rad</div>
+    <h2 class="rv"><em>93,781</em> studies, straight from the PACS</h2>
+    <p class="lead dim rv d1">Each study comes with the free-text report signed by its radiologist. X-ray, CT and MRI come from one institution and one reporting convention, so comparisons between them isolate the modality. PET/CT comes from a second national referral hospital.</p>
+    <div class="stats rv d2">
+      <div class="stat"><div class="v">93,781</div><div class="l">studies with Vietnamese reports</div></div>
+      <div class="stat"><div class="v">83,626</div><div class="l">patients</div></div>
+      <div class="stat"><div class="v">28.8M</div><div class="l">CT, MRI and PET/CT slices</div></div>
+      <div class="stat"><div class="v">4</div><div class="l">modalities, native DICOM</div></div>
+    </div>
+    <div class="props">
+      <div class="prop rv"><b>Native DICOM</b><p>Exported from the hospital archive with acquisition metadata intact: no screenshots, re-captured figures or re-encoded images.</p></div>
+      <div class="prop rv d1"><b>Linked by request ID</b><p>Images and reports share the request identifier of the radiology systems, never patient and date, so a report cannot land on another exam of the same patient.</p></div>
+      <div class="prop rv d2"><b>De-identified</b><p>Identifiers removed from headers and report text, burned-in text removed from radiographs, head MRI defaced.</p></div>
+    </div>
+
+    <div class="lab rv" id="mx-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Table 3 · Figure 1 · Section 3.1</div>
+          <h3>Explore a modality</h3>
+          <p>Demographics, imaging and report statistics, and the most frequent anatomical regions.</p>
+        </div>
+        <div class="seg" id="mx-seg" role="group" aria-label="Modality"></div>
+      </div>
+      <div class="mx-panel">
+        <div>
+          <dl class="kv" id="mx-kv"></dl>
+          <p class="mx-note" id="mx-note"></p>
+        </div>
+        <div class="panel regions"><h4 id="mx-reg-h">Anatomical regions</h4><div class="bars" id="mx-regions"></div></div>
+      </div>
+      <details class="expand">
+        <summary>Show the paper figure (Fig. 1)</summary>
+        <figure class="fig" data-lb data-cap="Fig. 1. Distribution of examinations by anatomical region. PET/CT is excluded as all examinations are whole-body."><img src="static/img/fig1-regions.png" alt="Half-donut charts and tables of the six most frequent anatomical regions for X-ray, CT and MRI" loading="lazy"></figure>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 Benchmark ============ -->
+<section id="bench">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">03</span> ViMed-Bench</div>
+    <h2 class="rv">From <em>writing</em> the report to <em>reasoning</em> about it</h2>
+    <p class="lead dim rv d1">Report generation alone mixes visual understanding with fluency in long clinical prose. Three VQA tasks ask about the same report content in shorter form, each with less scaffolding. Every question keeps the report's negation and uncertainty, so ignoring a hedged or denied finding costs points.</p>
+    <ol class="ladder" id="ladder"></ol>
+
+    <div class="lab rv" id="ex-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Figures 6–9 · one test case per modality</div>
+          <h3>What the tasks look like</h3>
+          <p>Models are trained and scored on the Vietnamese text; the English is for reading.</p>
+        </div>
+        <div class="seg small" id="ex-lang" role="group" aria-label="Language">
+          <button data-lang="vi" aria-pressed="true">Tiếng Việt</button>
+          <button data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <div class="ex-top">
+        <div class="chips" id="ex-mod" role="group" aria-label="Modality"></div>
+        <div class="seg small" id="ex-task" role="group" aria-label="Task"></div>
+      </div>
+      <div class="ex-panel">
+        <div><div class="ex-img"><img id="ex-img" alt=""></div><p class="cap" id="ex-cap"></p></div>
+        <div class="ex-qa" id="ex-qa"></div>
+      </div>
+      <div class="lvls" id="ex-lvls" hidden>
+        <div><b>Level 1</b>a single fact, such as whether one finding is present</div>
+        <div><b>Level 2</b>one attribute of a finding, or a finding with its location</div>
+        <div><b>Level 3</b>two or more attributes, or two findings combined</div>
+        <div><b>Level 4</b>three or more attributes, a synthesis, or reasoning under uncertainty</div>
+      </div>
+      <details class="expand">
+        <summary>Show the paper figures (Figs. 6–9)</summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px">
+          <figure class="fig" data-lb data-cap="Fig. 6. Report and VQA examples for chest X-ray."><img src="static/img/cases/fig6-xray.png" alt="Figure 6: chest X-ray report and VQA examples" loading="lazy"></figure>
+          <figure class="fig" data-lb data-cap="Fig. 7. Report and VQA examples for chest CT."><img src="static/img/cases/fig7-ct.png" alt="Figure 7: chest CT report and VQA examples" loading="lazy"></figure>
+          <figure class="fig" data-lb data-cap="Fig. 8. Report and VQA examples for brain MRI."><img src="static/img/cases/fig8-mri.png" alt="Figure 8: brain MRI report and VQA examples" loading="lazy"></figure>
+          <figure class="fig" data-lb data-cap="Fig. 9. Report and VQA examples for PET/CT (chest region of a whole-body scan)."><img src="static/img/cases/fig9-pet.png" alt="Figure 9: PET/CT report and VQA examples" loading="lazy"></figure>
+        </div>
+      </details>
+    </div>
+
+    <div class="lab rv" id="split-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Figure 4 · Table A1</div>
+          <h3>Fixed, patient-level splits</h3>
+          <p>Each modality is split by patient, and all images of a study share one reference report. Experiments use one region per modality: chest X-ray, chest CT, brain MRI and whole-body PET/CT, whose reports are cut into three region reports.</p>
+        </div>
+      </div>
+      <div class="split-bars bars" id="split-bars"></div>
+      <div class="legend" style="margin-top:14px"><span><i style="background:var(--teal)"></i>train</span><span><i style="background:#8fc3ca"></i>validation</span><span><i style="background:var(--ink)"></i>test</span></div>
+      <p class="cap">A Cross-Lingual Alignment set adds 41,077 MIMIC-CXR and 10,636 CT-RATE studies whose English reports were machine-translated into Vietnamese (Google Cloud Translation, no post-editing). It is used for encoder warm-up and by the Joint-F model.</p>
+      <details class="expand">
+        <summary>Show the paper figure (Fig. 4)</summary>
+        <figure class="fig" data-lb data-cap="Fig. 4. From the full cohort to the benchmark splits."><img src="static/img/fig4-cohort.png" alt="Flow from full cohorts to the experimental subsets and their train, validation and test splits" loading="lazy"></figure>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 Model ============ -->
+<section class="band" id="model">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">04</span> The model</div>
+    <h2 class="rv">Four sets of eyes, <em>one</em> voice</h2>
+    <p class="lead dim rv d1">One encoder cannot serve planar, volumetric and functional images alike, and four separate models would each relearn the same clinical language. So each modality keeps its own encoder, and everything above it is shared: one projector, one decoder, one set of task instructions.</p>
+
+    <div class="lab rv" id="arch-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Section 4 · Figure 2 · Tables A5–A7</div>
+          <h3>Progressive fine-tuning, phase by phase</h3>
+          <p>The modalities differ by an order of magnitude in data. Training everything end to end would let X-ray dominate and erase what the small modalities rely on, so each phase unfreezes only what it needs.</p>
+        </div>
+      </div>
+      <div class="arch" id="arch" aria-label="Model architecture">
+        <div class="encs" id="arch-encs"></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stack">
+          <div class="blk" data-part="adapter"><span class="st"></span><b>Adapters</b><small>per modality → shared 1024-d</small></div>
+          <div class="blk" data-part="resampler"><span class="st"></span><b>Perceiver resampler</b><small>128 visual tokens</small></div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="blk" data-part="projector"><span class="st"></span><b>Shared projector</b><small>+ learned modality tags</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="blk" data-part="llm"><span class="st"></span><b>Qwen3-4B-Instruct-2507</b><small>shared language model</small><span class="llm-lora off" id="llm-lora">LoRA r16 · α32</span></div>
+      </div>
+      <div class="arch-legend"><span class="t"><i></i>trains in this phase</span><span class="f"><i></i>frozen</span><span class="x"><i></i>not used</span></div>
+      <div class="phases" id="phases" role="tablist" aria-label="Training phase"></div>
+      <div class="phase-txt"><p id="phase-text"></p><div class="phase-meta" id="phase-meta"></div></div>
+      <details class="expand">
+        <summary>Show the paper figure (Fig. 2)</summary>
+        <figure class="fig" data-lb data-cap="Fig. 2. Overview of ViMed-Bench: four imaging modalities with report generation and report-grounded VQA (top) and the four training phases (bottom)."><img src="static/img/fig2-overview.png" alt="Overview figure: multimodal imaging data, instruction-tuning tasks and the four training phases" loading="lazy"></figure>
+      </details>
+    </div>
+
+    <h3 class="rv" style="margin-top:56px">Model inputs</h3>
+    <div class="inputs-wrap rv" id="inputs-table"></div>
+    <p class="cap rv">In both contrastive phases a batch holds at most one image-report pair per study, so two views that share a report are never treated as negatives. Training: 3 epochs, batch 16, up to 1,024 tokens per sample, AdamW, cosine decay, greedy decoding.</p>
+
+    <div class="variants">
+      <div class="variant rv"><div class="ic">Single</div><h3>One model per modality</h3><p>Trained on one ViMed-Rad modality at a time. The specialist reference.</p></div>
+      <div class="variant rv d1"><div class="ic">Joint-I</div><h3>One model, four modalities</h3><p>Trained on all four ViMed-Rad modalities at once. Isolates the effect of joint learning.</p></div>
+      <div class="variant rv d2"><div class="ic">Joint-F</div><h3>Joint-I plus public data</h3><p>Adds the translated MIMIC-CXR and CT-RATE reports and 800 MR-RATE studies, to test larger and more varied supervision.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 Results ============ -->
+<section id="results">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">05</span> Results</div>
+    <h2 class="rv">Ahead of general models, <em>close to</em> the specialists</h2>
+    <p class="lead dim rv d1">Fine-tuned on ViMed-Rad, all three variants beat the medical VLMs and GPT-4o on every modality. One joint model keeps most of the clinical accuracy of four modality-specific ones.</p>
+
+    <div class="callouts">
+      <div class="callout rv"><div class="big">1.12–1.42<small>×</small></div><p>higher BERTScore than GPT-4o (PET/CT to X-ray), with the best variant per modality.</p></div>
+      <div class="callout rv d1"><div class="big">24.5<small>×</small></div><p>higher BLEU-4 than GPT-4o on CT for Joint-F (46.06 vs 1.88), and 2.38× its ROUGE-L.</p></div>
+      <div class="callout rv d2"><div class="big">−1.4 to −7.6<small>%</small></div><p>relative clinical F1 cost of one joint model (Joint-F) against the four Single models.</p></div>
+    </div>
+
+    <div class="lab rv" id="txt-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Table 4 · report generation, ViMed-Rad test set</div>
+          <h3>Text similarity</h3>
+          <p>Baselines are prompted few-shot; our variants are fine-tuned on Vietnamese reports.</p>
+        </div>
+        <div class="seg small" id="txt-metric" role="group" aria-label="Metric"></div>
+      </div>
+      <div class="chart-head"><div class="chips" id="txt-mod" role="group" aria-label="Modality"></div><div class="legend"><span><i style="background:var(--s-ours)"></i>ours</span><span><i style="background:var(--s-base)"></i>baseline</span></div></div>
+      <div class="bars" id="txt-bars"></div>
+      <div class="axis" id="txt-axis"><span></span><div class="ticks"></div></div>
+      <button class="tbl-toggle" aria-expanded="false" data-table="txt">Show the numbers</button>
+      <div class="tbl-wrap" id="tbl-txt" hidden></div>
+    </div>
+
+    <div class="lab rv" id="cl-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Table 4 · clinical metrics</div>
+          <h3>Findings, scored against radiologist schemas</h3>
+          <p id="cl-take">Macro precision, recall and F1 over each modality's finding labels.</p>
+        </div>
+        <div class="seg small" id="cl-metric" role="group" aria-label="Metric"></div>
+      </div>
+      <div class="chart-head"><div class="chips" id="cl-mod" role="group" aria-label="Modality"></div><div class="legend"><span><i style="background:var(--s-ours)"></i>ours</span><span><i style="background:var(--s-base)"></i>baseline</span></div></div>
+      <div class="bars" id="cl-bars"></div>
+      <div class="axis" id="cl-axis"><span></span><div class="ticks"></div></div>
+      <button class="tbl-toggle" aria-expanded="false" data-table="cl">Show the numbers</button>
+      <div class="tbl-wrap" id="tbl-cl" hidden></div>
+    </div>
+
+    <div class="lab rv" id="db-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Section 5 · clinical evaluation</div>
+          <h3>The cost of one model instead of four</h3>
+          <p>Clinical F1 of the modality-specific Single models and of Joint-F, which serves all four modalities.</p>
+        </div>
+        <div class="legend"><span><i class="ring"></i>Single</span><span><i class="dot" style="background:var(--s-ours)"></i>Joint-F</span></div>
+      </div>
+      <div class="db" id="db"></div>
+      <p class="cap">MRI pays the most (−7.58%), the price of generalization over specialization. In a matched ablation (Table 6), every modality gains from at least one joint configuration: CT + MRI lifts MRI F1 from 43.71 to 45.52, and X-ray + CT + PET/CT lifts PET/CT from 58.63 to 59.83.</p>
+      <button class="tbl-toggle" aria-expanded="false" data-table="combo">Show Table 6 (training-modality combinations)</button>
+      <div class="tbl-wrap" id="tbl-combo" hidden></div>
+    </div>
+
+    <div class="lab rv" id="gen-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Table 5 · translated public test sets</div>
+          <h3>Beyond the hospital that trained it</h3>
+          <p>Joint-F against the strongest zero-shot baseline on Vietnamese translations of public test sets. Joint-F saw their training splits, the baselines did not.</p>
+        </div>
+        <div class="seg small" id="gen-metric" role="group" aria-label="Metric"></div>
+      </div>
+      <div class="bars" id="gen-bars"></div>
+      <div class="axis" id="gen-axis"><span></span><div class="ticks"></div></div>
+      <div class="legend" style="margin-top:12px"><span><i style="background:var(--s-ours)"></i>Joint-F (ours)</span><span><i style="background:var(--s-base)"></i>zero-shot baseline</span></div>
+    </div>
+
+    <div class="lab rv" id="vqa-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Figure 3 · cumulative training</div>
+          <h3>Adding harder tasks keeps the easier ones</h3>
+          <p>VQA-Select, -Respond and -Compose are added one at a time on top of Report Generation, each run from the same checkpoint. BERTScore falls from selection to open answers to composition, which matches the intended difficulty, and each added task leaves the earlier ones intact.</p>
+        </div>
+      </div>
+      <figure class="fig" data-lb data-cap="Fig. 3. Cumulative training across Report Generation and VQA, BERTScore averaged over the four modalities. R, S, P, C: Report, Select, Respond, Compose."><img src="static/img/fig3-cumulative.png" alt="Bar chart of BERTScore per task under the R-S, R-S-P and R-S-P-C training settings" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 Evaluation ============ -->
+<section class="band" id="eval">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">06</span> Clinical evaluation</div>
+    <h2 class="rv">Score the <em>findings</em>, not the words</h2>
+    <p class="lead dim rv d1">BLEU and ROUGE reward wording. ViMed-Bench also extracts the findings of the reference and of the generated report, separately, against schemas that radiologists designed, and scores them. Radiologists take part twice: before any model is scored, and after the extractor runs.</p>
+    <div class="proto">
+      <div class="gap-card rv"><div class="ic">Phase 1 · schema design</div><h3>Radiologists decide what counts</h3><ol><li>For each modality, radiologists list the findings a report should cover and their attributes.</li><li>Each finding gets a status (present, absent, not mentioned), attributes and a certainty label.</li><li>A pilot on 50 training reports per modality; every disagreement becomes a rule or a term mapping.</li></ol></div>
+      <div class="gap-card rv d1"><div class="ic">Phase 2 · evaluation</div><h3>Extract, verify, match</h3><ol><li>A fixed prompt reads the reference and the prediction in separate calls: GPT-4o in JSON mode, at temperature 0 for X-ray, CT and PET/CT, with retries for MRI.</li><li>Radiologists checked 100 extracted records per modality and corrected 6% of them.</li><li>Findings are matched per label and scored with macro precision, recall and F1.</li></ol></div>
+    </div>
+
+    <div class="lab rv" id="wk-lab">
+      <div class="lab-head">
+        <div>
+          <div class="lab-tag">Figure 13 · worked example</div>
+          <h3>The wrong side counts twice</h3>
+          <p>For CT, a label is a finding plus its side. A model also cannot score by denying everything: agreeing that a finding is absent earns nothing.</p>
+        </div>
+      </div>
+      <div class="worked">
+        <div class="wk-reports">
+          <div class="wk-rep"><div class="k">Reference</div><p>Đông đặc thùy dưới phổi <mark>phải</mark>. Không tràn dịch màng phổi.</p><p class="en">Right lower-lobe consolidation. No pleural effusion.</p></div>
+          <div class="wk-rep"><div class="k">Generated</div><p>Đông đặc thùy dưới phổi <mark>trái</mark>. Không tràn dịch màng phổi.</p><p class="en">Left lower-lobe consolidation. No pleural effusion.</p></div>
+        </div>
+        <div class="fx-wrap"><table class="fx-table">
+          <thead><tr><th>Finding</th><th>Reference</th><th>Generated</th><th>Scored as</th></tr></thead>
+          <tbody>
+            <tr><td>Consolidation, right</td><td><span class="pill present">present</span></td><td><span class="pill none">—</span></td><td><span class="pill fn"><span class="ic">✕</span>false negative</span></td></tr>
+            <tr><td>Consolidation, left</td><td><span class="pill none">—</span></td><td><span class="pill present">present</span></td><td><span class="pill fp"><span class="ic">!</span>false positive</span></td></tr>
+            <tr><td>Pleural effusion</td><td><span class="pill absent">absent</span></td><td><span class="pill absent">absent</span></td><td><span class="pill agree">agree, not counted</span></td></tr>
+            <tr><td>Nodule</td><td><span class="pill none">—</span></td><td><span class="pill none">—</span></td><td><span class="pill agree">not scored</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <p class="cap">Schemas: chest X-ray, 14 findings with location, laterality, size, borders and calcification. Chest CT, 25 findings recorded per side, giving 42 labels. Brain MRI, eleven categories with location and Fazekas grade. PET/CT, a list of lesions matched one to one on shape (14 classes), location (6) and FDG uptake. GREEN is reported too, after translating each report into English independently with Qwen3-14B.</p>
+      <details class="expand">
+        <summary>Show the paper figures (Figs. 12 and 13)</summary>
+        <figure class="fig" data-lb data-cap="Fig. 12. Clinical evaluation protocol with radiologists in both phases."><img src="static/img/fig12-protocol.png" alt="Two-phase clinical evaluation protocol: schema design and evaluation" loading="lazy"></figure>
+        <figure class="fig" style="margin-top:14px" data-lb data-cap="Fig. 13. Worked example: the correct finding on the wrong side counts as one false negative and one false positive."><img src="static/img/fig13-example.png" alt="Worked example of extraction and matching between a reference and a generated report" loading="lazy"></figure>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 Limits ============ -->
+<section id="limits">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">07</span> Limitations</div>
+    <h2 class="rv">What this does <em>not</em> show</h2>
+    <div class="limits">
+      <div class="limit rv"><div class="ic">Sites</div><b>A few centres</b><p>National tertiary hospitals with broad referral, but the scanners and reporting conventions are those of a few centres.</p></div>
+      <div class="limit rv d1"><div class="ic">Metric</div><b>An LLM extractor</b><p>Clinical metrics rely on an LLM extractor that radiologists validated on a sample, not on every report.</p></div>
+      <div class="limit rv d2"><div class="ic">Use</div><b>Not a radiologist</b><p>Generated reports are not a substitute for radiologist review.</p></div>
+      <div class="limit rv d3"><div class="ic">Language</div><b>English validation does not transfer</b><p>The Vietnamese-English gap means a model validated in English should not be assumed safe in another clinical language.</p></div>
+    </div>
+    <p class="dim rv" style="margin-top:28px;max-width:780px">Open questions: whether modality-aware routing recovers the clinical precision that joint training gives up; how far cross-modal transfer can stand in for in-modality data where none is public, as for PET/CT in most languages; and how clinical evaluation can reach radiologist-level reliability beyond English radiography.</p>
+  </div>
+</section>
+
+<!-- ============ 08 Release ============ -->
+<section class="band" id="release">
+  <div class="wrap">
+    <div class="kicker rv"><span class="num">08</span> Data and code</div>
+    <h2 class="rv">Open for <em>research</em></h2>
+    <div class="release">
+      <div class="rel rv"><div class="ic">Dataset · Hugging Face</div><h3>ViMed-Rad</h3><p>A gated repository under CC BY-NC-SA 4.0. Access needs a short request form and a data use agreement: non-commercial research only, no re-identification, no redistribution.</p><a class="btn" data-link="dataset" href="#"><span>Request access</span></a></div>
+      <div class="rel rv d1"><div class="ic">Contents</div><h3>What is inside</h3><ul><li>De-identified DICOM studies of the four cohorts</li><li>The radiologists' Vietnamese reports</li><li>VQA annotations</li><li>The train, validation and test splits used in every experiment</li></ul></div>
+      <div class="rel rv d2"><div class="ic">Code</div><h3>Everything to reproduce</h3><p>Preprocessing, training and evaluation code, with the configuration files that fix every hyperparameter and the scoring scripts for BLEU, ROUGE, BERTScore, GREEN and clinical F1.</p><a class="btn" data-link="code" href="#"><span>Code</span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 Cite ============ -->
+<section id="cite">
+  <div class="wrap narrow">
+    <div class="kicker rv"><span class="num">09</span> Citation</div>
+    <h2 class="rv">Cite this work</h2>
+    <div class="bib rv d1">
+      <button id="copy" type="button">Copy</button>
+<pre id="bib"><span class="k">@inproceedings</span>{pham2027vimedrad,
+  <span class="f">title</span>     = {Unifying Medical Vision-Language Learning across Imaging Modalities in Vietnamese: A Multimodal Dataset and Benchmark},
+  <span class="f">author</span>    = {Pham, Ngoc Trinh and Pham, Trung Kien and Nguyen, The Quan and Dang, Vu Do and Nguyen, Vu Minh Duy and Nguyen, Thanh Trung and Nguyen, Dac Thai and Nguyen, Trung Thanh and Nguyen, Phi Le},
+  <span class="f">booktitle</span> = {International Conference on Learning Representations (ICLR)},
+  <span class="f">year</span>      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>AI4LIFE · Hanoi University of Science and Technology</span>
+    <span>Research use only, not for clinical decisions.</span>
+    <span>Page design adapted from the <a href="https://roam-hiking.github.io/" target="_blank" rel="noopener">ROAM</a> project page.</span>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="x" aria-label="Close">×</button>
+  <button class="prev" aria-label="Previous">‹</button>
+  <img alt="">
+  <button class="next" aria-label="Next">›</button>
+  <div class="lbcap"></div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="static/js/config.js"></script>
+<script src="static/data/paper.js"></script>
+<script src="static/data/cases.js"></script>
+<script src="static/js/metrics.js"></script>
+<script src="static/js/volume.js"></script>
+<script src="static/js/main.js"></script>
+<script src="static/js/demo.js"></script>
+</body>
+</html>
