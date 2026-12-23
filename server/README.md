@@ -5,7 +5,7 @@
 | Endpoint | In | Out |
 |---|---|---|
 | `GET /api/health` | | `{ok, generate, model, variants, modalities, bertscore}` |
-| `POST /api/generate` | multipart: `modality` (xray, ct, mri, pet), `variant`, `region` (PET/CT: chest, head_neck, abdomen_pelvis), `files` + `roles` in the same order | `{report, model, variant, elapsed_ms}` |
+| `POST /api/generate` | multipart: `modality` (xray, ct, mri, pet), `variant`, `region` (PET/CT: chest, head_neck, abdomen_pelvis), `sample` (id of a sample study when its files are sent untouched), `files` + `roles` in the same order | `{report, model, variant, elapsed_ms}` |
 | `POST /api/similarity` | JSON `{reference, candidate, modality}` | `{bertscore_f1, lexical}` (0-100) |
 
 Roles: X-ray `view1`..`view4`; CT `series`; MRI `t1`, `t2`, `flair`, `t1c`; PET/CT `pet`, `ct`.
@@ -27,7 +27,7 @@ Live generation needs the model, so it is a plug-in. Implement `create()` return
 name = "ViMed Joint-F"
 variants = ("joint_f",)
 modalities = ("xray", "ct", "mri", "pet")
-def generate(self, modality, files, variant, region) -> str: ...   # files: [(role, Path), ...]
+def generate(self, modality, files, variant, region, sample=None) -> str: ...   # files: [(role, Path), ...]
 ```
 
 `generator_template.py` lists the preprocessing per modality (paper Table A5), where the encoders

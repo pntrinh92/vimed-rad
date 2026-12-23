@@ -9,6 +9,9 @@ The server calls, one request at a time:
               extensions: .png .jpg .jpeg .dcm .nii .nii.gz .npy .zip (a DICOM series)
     variant   "joint_f" | "joint_i" | "single" (only what `variants` lists is offered)
     region    PET/CT body region: "chest" | "head_neck" | "abdomen_pelvis" (as in jm/data/prompts.py)
+    sample    id of a public sample study (e.g. "ct_test_0011") when the page sends that sample's files
+              untouched; they are web-sized copies, so a generator may load the full-resolution study
+              from the public release instead. None for the user's own files.
 
 Raise ValueError("...") for input the model cannot use; the message is shown to the user.
 
@@ -53,7 +56,7 @@ class ViMedGenerator:
         )
 
     def generate(self, modality: str, files: list[tuple[str, Path]], variant: str = "joint_f",
-                 region: str = "chest") -> str:
+                 region: str = "chest", sample: str | None = None) -> str:
         raise NotImplementedError
 
 

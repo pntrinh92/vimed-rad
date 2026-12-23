@@ -60,26 +60,38 @@
     else if (h === 540) { little = true; v2 = true; }
     else if (dv.getInt32(0, false) === 540) { little = false; v2 = true; }
     else throw new Error("Not a NIfTI file.");
-    var dims = [], pix = [], dtype, off, slope, inter, i;
+    var dims = [], pix = [], dtype, off, slope, inter, i, sformCode, srow = [];
     if (!v2) {
       for (i = 0; i < 8; i++) dims.push(dv.getInt16(40 + 2 * i, little));
       dtype = dv.getInt16(70, little);
       for (i = 0; i < 8; i++) pix.push(dv.getFloat32(76 + 4 * i, little));
       off = Math.round(dv.getFloat32(108, little)) || 352;
       slope = dv.getFloat32(112, little); inter = dv.getFloat32(116, little);
+      sformCode = dv.getInt16(254, little);
+      for (i = 0; i < 12; i++) srow.push(dv.getFloat32(280 + 4 * i, little));
     } else {
       dtype = dv.getInt16(12, little);
       for (i = 0; i < 8; i++) dims.push(Number(dv.getBigInt64(16 + 8 * i, little)));
       for (i = 0; i < 8; i++) pix.push(dv.getFloat64(104 + 8 * i, little));
       off = Number(dv.getBigInt64(168, little)) || 544;
       slope = dv.getFloat64(176, little); inter = dv.getFloat64(184, little);
+      sformCode = dv.getInt32(348, little);
+      for (i = 0; i < 12; i++) srow.push(dv.getFloat64(400 + 8 * i, little));
+    }
+    /* Radiological display of axial slices: patient's right on the viewer's left, anterior at the top.
+       World space is RAS+, so flip columns when the i axis runs toward +x (right) and rows when the j
+       axis runs toward +y (anterior). Without an sform, assume the common RAS storage. */
+    var flipX = true, flipY = true;
+    if (sformCode > 0) {
+      var ix = srow[0], iy = srow[4], jx = srow[1], jy = srow[5];
+      if (Math.abs(ix) >= Math.abs(iy) && Math.abs(jy) >= Math.abs(jx)) { flipX = ix > 0; flipY = jy > 0; }
     }
     var kind = NII_TYPES[dtype];
     if (!kind) throw new Error("NIfTI data type " + dtype + " is not supported for preview.");
     var nx = Math.max(dims[1], 1), ny = Math.max(dims[2] || 1, 1), nz = Math.max(dims[0] >= 3 ? dims[3] : 1, 1);
     var data = typed(buf, off, nx * ny * nz, kind, little); // first volume of a 4D series
     return {
-      w: nx, h: ny, d: nz, data: data, flipY: true,
+      w: nx, h: ny, d: nz, data: data, flipY: flipY, flipX: flipX,
       slope: slope && isFinite(slope) ? slope : 1, inter: isFinite(inter) ? inter : 0,
       spacing: [pix[1], pix[2], pix[3]], frames: dims[0] >= 4 ? dims[4] : 1,
       info: nx + " × " + ny + " × " + nz + (dims[0] >= 4 && dims[4] > 1 ? " × " + dims[4] : "")
@@ -248,7 +260,8 @@
       for (y = 0; y < h; y++) {
         var row = vol.flipY ? h - 1 - y : y;
         for (x = 0; x < w; x++) {
-          var v = (vol.data[base + row * w + x] * vol.slope + vol.inter - win.lo) / span;
+          var col = vol.flipX ? w - 1 - x : x;
+          var v = (vol.data[base + row * w + col] * vol.slope + vol.inter - win.lo) / span;
           var g = v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255);
           if (invert) g = 255 - g;
           var o = 4 * (y * w + x);

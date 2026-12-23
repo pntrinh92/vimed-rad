@@ -273,6 +273,18 @@ figcaption { font-size: 14.5px; color: var(--ink-dim); margin-top: 12px; }
 .case .th img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .case b { display: block; font-size: 14px; line-height: 1.25; }
 .case small { display: block; color: var(--ink-dim); font-size: 12px; }
+/* one-click sample studies */
+.sample-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.run.small { padding: 9px 16px; font-size: 13.5px; }
+.sample-info { font-size: 12.5px; color: var(--ink-dim); min-width: 0; }
+.sample-info b { color: var(--ink); font-weight: 600; }
+.sample-info a { color: var(--teal); }
+.sample-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 104px; gap: 8px; overflow-x: auto; padding: 10px 2px 8px; scroll-snap-type: x proximity; }
+.sample-strip button { position: relative; border: 2px solid transparent; border-radius: 10px; padding: 0; background: #000; cursor: pointer; overflow: hidden; aspect-ratio: 4 / 3; scroll-snap-align: start; transition: border-color .2s, transform .25s var(--ease); }
+.sample-strip button:hover { transform: translateY(-2px); }
+.sample-strip button[aria-pressed="true"] { border-color: var(--accent); }
+.sample-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sample-strip .g { position: absolute; left: 4px; bottom: 4px; font: 600 10px var(--mono); color: #fff; background: rgba(0, 0, 0, .66); padding: 1px 5px; border-radius: 5px; }
 .gen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .run {
   display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer;

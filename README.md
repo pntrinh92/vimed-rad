@@ -31,7 +31,8 @@ Open http://localhost:8000. On a remote machine in VS Code, forward port 8000 fr
 | `static/js/metrics.js` | Similarity metrics and the approximate finding check |
 | `static/js/volume.js` | In-browser previews of NIfTI, NumPy and uncompressed DICOM |
 | `static/data/paper.js` | Every number shown on the page, with the table or figure it comes from |
-| `static/data/cases.js` | The four demo sample cases |
+| `static/data/cases.js` | The four test cases of Figs. 6-9 (hero card, benchmark examples) |
+| `static/data/samples.js`, `static/samples/` | The demo's sample studies (29: X-ray 8, CT 8, MRI 7, PET/CT 6): web-sized files, thumbnails, reference reports and stored predictions |
 | `static/img/` | Figures cropped from the paper PDF |
 | `static/img/hero/` | Hero images, all from the four test studies of Figs. 6-9, built from the LaTeX figure sources (`Multimodal_Radiology_Report_Generation/figures/prompt_inputs`, `examples_fig`). The background cine loops use the Fig. 11 model inputs with the slice-number badges removed; only slices whose badge sat on the background are kept, so no anatomy is painted in. The card uses the Fig. 6-9 panels without their printed labels; the MRI background is set to black and PET is shown with an inverted grey scale (bright = FDG uptake). |
 | `server/` | Demo API (`app.py`), model plug-in template, its README |
@@ -39,12 +40,13 @@ Open http://localhost:8000. On a remote machine in VS Code, forward port 8000 fr
 ## Before publishing
 
 1. **Links**: fill `links` in `static/js/config.js`. A button without a link shows "(soon)".
-2. **Sample cases** (`static/data/cases.js`): they are the four test studies of Figs. 6-9, with
-   the full reference report and the stored test-set prediction of Single, Joint-I and Joint-F
-   (from `trinhpn/Bench/eval/clinical/joint/results/{xray_ab_single,ct_only,mri_single_quannt,pet_single,inhouse,xray_ab}`).
-   One date was removed from the CT reference. No sample IDs are included. Check that showing these
-   full reports publicly fits the dataset's release terms (gated, no redistribution), or replace them.
-   The predictions are shown verbatim, so they include the model's misses.
+2. **Sample studies** (`static/data/samples.js`, `static/samples/`, about 66 MB, fetched only when a
+   visitor loads one): studies of the anonymous public ViMed-Rad sample, test split (PET/CT: public
+   scans that the experiments held out). Images are re-sized copies of the released files (NIfTI headers
+   carry no text fields); reports are the references and the stored test-set predictions of Single,
+   Joint-I and Joint-F, with dates removed. They were chosen for good agreement (translated GREEN,
+   findings caught), and the page says so. The build scripts read private ID maps and live outside this
+   folder, in `../project_page_tools/`.
 3. **Live generation**: on GitHub Pages there is no server. Set `api` in `config.js` to the URL of
    a running `server/app.py` (and allow the page's origin there, see `server/README.md`), or to
    `""` to hide live generation. With `"auto"` the page looks for `/api` on its own host and falls

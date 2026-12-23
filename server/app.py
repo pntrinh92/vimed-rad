@@ -1,7 +1,7 @@
 """ViMed demo server: serves the project page and the demo API.
 
     GET  /api/health      what this server can do
-    POST /api/generate    multipart: modality, variant, region, files[] + roles[]  -> {report, ...}
+    POST /api/generate    multipart: modality, variant, region, sample, files[] + roles[]  -> {report, ...}
     POST /api/similarity  JSON {reference, candidate, modality}                    -> {bertscore_f1, lexical}
 
 Run from the project_page/ folder:
@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import inspect
 import logging
 import math
 import os
@@ -79,6 +80,9 @@ def load_generator():
 
 GENERATOR = load_generator()
 GEN_LOCK = threading.Lock()      # one GPU: run one generation at a time
+# generators may take `sample`: the id of a public sample study when the page sends its untouched files
+GEN_TAKES_SAMPLE = GENERATOR is not None and "sample" in inspect.signature(GENERATOR.generate).parameters
+SAMPLE_ID = re.compile(r"^(xray|ct|mri|petct)_(train|val|test)_\d{4,6}$")
 
 
 # --------------------------------------------------------------------------- scoring
@@ -224,6 +228,7 @@ async def generate(
     region: str = Form("chest"),
     files: list[UploadFile] = File(...),
     roles: list[str] = Form([]),
+    sample: str = Form(""),
 ):
     if GENERATOR is None:
         raise HTTPException(503, "No model is loaded on this server (VIMED_GENERATOR is not set).")
@@ -237,6 +242,8 @@ async def generate(
         raise HTTPException(400, "roles must match files one to one.")
     if region not in REGIONS:
         raise HTTPException(400, f"Unknown region {region!r}.")
+    if sample and not SAMPLE_ID.match(sample):
+        raise HTTPException(400, "Malformed sample id.")
 
     with tempfile.TemporaryDirectory(prefix="vimed_") as tmp:
         saved, total = [], 0
@@ -258,7 +265,8 @@ async def generate(
 
         def _run():
             with GEN_LOCK:
-                return GENERATOR.generate(modality=modality, files=saved, variant=variant, region=region)
+                extra = {"sample": sample or None} if GEN_TAKES_SAMPLE else {}
+                return GENERATOR.generate(modality=modality, files=saved, variant=variant, region=region, **extra)
 
         t0 = time.perf_counter()
         try:

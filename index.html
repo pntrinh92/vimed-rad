@@ -126,26 +126,21 @@
           </div>
 
           <div class="step">
-            <div class="step-h"><span class="n">2</span>Study
-              <div class="seg small right" id="src-seg" role="group" aria-label="Input source">
-                <button data-src="upload" aria-pressed="true">Upload</button>
-                <button data-src="sample" aria-pressed="false">Sample cases</button>
-              </div>
+            <div class="step-h"><span class="n">2</span>Study</div>
+            <div id="upload-area"></div>
+            <div class="sample-bar">
+              <button class="run small" id="btn-sample" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="spin"></span><span class="lbl">Load a sample study</span></button>
+              <span class="sample-info" id="sample-info"></span>
             </div>
-            <div id="src-upload">
-              <div id="upload-area"></div>
-              <ul class="files" id="file-list"></ul>
-              <div class="viewer" id="viewer" hidden><span class="vw-lbl" id="vw-lbl"></span><canvas id="vw-canvas" width="512" height="512"></canvas></div>
-              <div class="vw-tools" id="vw-tools" hidden>
-                <span id="vw-slice-lbl">slice</span><input type="range" id="vw-slice" min="0" max="0" value="0" aria-label="Slice">
-                <div class="seg small" id="vw-win" role="group" aria-label="Display window"></div>
-              </div>
-              <div class="vw-thumbs" id="vw-thumbs"></div>
+            <div class="sample-strip" id="sample-strip" role="group" aria-label="Sample studies"></div>
+            <ul class="files" id="file-list"></ul>
+            <div class="viewer" id="viewer" hidden><span class="vw-lbl" id="vw-lbl"></span><canvas id="vw-canvas" width="512" height="512"></canvas></div>
+            <div class="vw-tools" id="vw-tools" hidden>
+              <span id="vw-slice-lbl">slice</span><input type="range" id="vw-slice" min="0" max="0" value="0" aria-label="Slice">
+              <div class="seg small" id="vw-win" role="group" aria-label="Display window"></div>
             </div>
-            <div id="src-sample" hidden>
-              <div class="cases" id="case-grid"></div>
-              <p class="note">The four test studies of Figs. 6–9. Their outputs are the stored test-set predictions of each paper variant, shown as they are, with no selection or editing.</p>
-            </div>
+            <div class="vw-thumbs" id="vw-thumbs"></div>
+            <p class="note" id="sample-note">Sample studies come from the public ViMed-Rad sample (test split; PET/CT: scans our experiments held out). We picked the ones where Joint-F agrees best with the radiologist, so they are better than average: Table 4 has the test-set averages.</p>
           </div>
 
           <div class="gen-row">
@@ -609,6 +604,7 @@
 <script src="static/js/config.js"></script>
 <script src="static/data/paper.js"></script>
 <script src="static/data/cases.js"></script>
+<script src="static/data/samples.js"></script>
 <script src="static/js/metrics.js"></script>
 <script src="static/js/volume.js"></script>
 <script src="static/js/main.js"></script>
